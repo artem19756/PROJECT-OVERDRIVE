@@ -44,6 +44,15 @@ public:
     int64 PlayerCash = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    FName ActiveMissionId = NAME_None;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    TArray<int32> MissionObjectiveProgress;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    bool bHasActiveMission = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
     FVector PlayerLocation = FVector::ZeroVector;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
