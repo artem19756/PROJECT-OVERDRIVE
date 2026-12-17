@@ -92,3 +92,36 @@ void AOverdriveMissionManager::CompleteCurrentMission()
     }
     OnMissionUpdated.Broadcast(CurrentMission);
 }
+
+
+TArray<int32> AOverdriveMissionManager::GetCurrentObjectiveProgress() const
+{
+    TArray<int32> Progress;
+    if (!bMissionActive) return Progress;
+    Progress.Reserve(CurrentMission.Objectives.Num());
+    for (const FOverdriveMissionObjective& Objective : CurrentMission.Objectives)
+        Progress.Add(Objective.CurrentCount);
+    return Progress;
+}
+
+bool AOverdriveMissionManager::RestoreMissionState(FName MissionId, const TArray<int32>& Progress, bool bWasActive)
+{
+    if (!bWasActive)
+    {
+        bMissionActive = false;
+        CurrentMission = FOverdriveMission();
+        OnMissionUpdated.Broadcast(CurrentMission);
+        return true;
+    }
+
+    if (!StartMission(MissionId)) return false;
+    for (int32 Index = 0; Index < CurrentMission.Objectives.Num(); ++Index)
+    {
+        FOverdriveMissionObjective& Objective = CurrentMission.Objectives[Index];
+        const int32 SavedCount = Progress.IsValidIndex(Index) ? Progress[Index] : 0;
+        Objective.CurrentCount = FMath::Clamp(SavedCount, 0, FMath::Max(1, Objective.RequiredCount));
+        Objective.bCompleted = Objective.CurrentCount >= FMath::Max(1, Objective.RequiredCount);
+    }
+    OnMissionUpdated.Broadcast(CurrentMission);
+    return true;
+}
