@@ -10,7 +10,7 @@ This repository now contains the initial Unreal C++ project foundation:
 - A custom graphics-settings class with Auto, Low, Medium, High and Ultra presets.
 - Runtime controls for FPS cap, render scale, view distance, shadows, textures, effects and anti-aliasing.
 
-**This is an early foundation, not a finished game or installable APK.** There are not yet any city assets, playable character, vehicles, missions, menus or packaged binaries.
+**This is an early foundation, not a finished game or installable APK.** Core gameplay classes and mission systems exist in C++, but final city assets, polished vehicle physics, visual HUD/menus and packaged binaries are not ready.
 
 ## Open the project
 
