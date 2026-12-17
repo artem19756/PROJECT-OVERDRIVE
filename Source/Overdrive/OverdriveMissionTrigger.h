@@ -5,6 +5,8 @@
 #include "OverdriveMissionTrigger.generated.h"
 
 class UBoxComponent;
+class UPrimitiveComponent;
+struct FHitResult;
 class AOverdriveMissionManager;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOverdriveMissionStarted, FName, MissionId);
