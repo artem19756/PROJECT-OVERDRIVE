@@ -2,8 +2,14 @@
 #include "OverdriveCharacter.h"
 #include "OverdriveVehicle.h"
 #include "OverdriveSaveGame.h"
+#include "OverdriveWalletComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
+AOverdrivePlayerController::AOverdrivePlayerController()
+{
+    Wallet = CreateDefaultSubobject<UOverdriveWalletComponent>(TEXT("PlayerWallet"));
+}
+
 void AOverdrivePlayerController::BeginPlay()
 {
     Super::BeginPlay(); bShowMouseCursor = false;
@@ -69,13 +75,34 @@ void AOverdrivePlayerController::SwitchHero()
 }
 bool AOverdrivePlayerController::SaveProgress()
 {
-    UOverdriveSaveGame* Save=Cast<UOverdriveSaveGame>(UGameplayStatics::CreateSaveGameObject(UOverdriveSaveGame::StaticClass())); if (!Save) return false;
-    Save->LastCheckpointId=GetPawn()?GetPawn()->GetName():TEXT("Start"); Save->PlayerCash=0;
-    return UGameplayStatics::SaveGameToSlot(Save,TEXT("OverdriveSlot"),0);
+    UOverdriveSaveGame* Save = Cast<UOverdriveSaveGame>(
+        UGameplayStatics::CreateSaveGameObject(UOverdriveSaveGame::StaticClass()));
+    if (!Save) return false;
+
+    if (APawn* Pawn = GetPawn())
+    {
+        Save->LastCheckpointId = TEXT("ManualSave");
+        Save->PlayerLocation = Pawn->GetActorLocation();
+        Save->PlayerRotation = Pawn->GetActorRotation();
+        Save->bHasPlayerTransform = true;
+    }
+    Save->PlayerCash = Wallet ? Wallet->GetBalance() : 0;
+    return UGameplayStatics::SaveGameToSlot(Save, TEXT("OverdriveSlot"), 0);
 }
+
 bool AOverdrivePlayerController::LoadProgress()
 {
-    if (!UGameplayStatics::DoesSaveGameExist(TEXT("OverdriveSlot"),0)) return false;
-    return Cast<UOverdriveSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("OverdriveSlot"),0))!=nullptr;
+    if (!UGameplayStatics::DoesSaveGameExist(TEXT("OverdriveSlot"), 0)) return false;
+    UOverdriveSaveGame* Save = Cast<UOverdriveSaveGame>(
+        UGameplayStatics::LoadGameFromSlot(TEXT("OverdriveSlot"), 0));
+    if (!Save) return false;
+
+    if (Wallet) Wallet->SetBalance(Save->PlayerCash);
+    if (APawn* Pawn = GetPawn(); Pawn && Save->bHasPlayerTransform)
+    {
+        Pawn->SetActorLocationAndRotation(Save->PlayerLocation, Save->PlayerRotation,
+            false, nullptr, ETeleportType::TeleportPhysics);
+    }
+    return true;
 }
 void AOverdrivePlayerController::StopAllInput() { CurrentMoveInput=FVector2D::ZeroVector; CurrentThrottle=0.0f; CurrentSteering=0.0f; bCurrentHandbrake=false; }
