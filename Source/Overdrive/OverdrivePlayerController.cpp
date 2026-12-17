@@ -3,6 +3,7 @@
 #include "OverdriveVehicle.h"
 #include "OverdriveSaveGame.h"
 #include "OverdriveWalletComponent.h"
+#include "OverdriveMissionManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 AOverdrivePlayerController::AOverdrivePlayerController()
@@ -87,6 +88,15 @@ bool AOverdrivePlayerController::SaveProgress()
         Save->bHasPlayerTransform = true;
     }
     Save->PlayerCash = Wallet ? Wallet->GetBalance() : 0;
+    for (TActorIterator<AOverdriveMissionManager> It(GetWorld()); It; ++It)
+    {
+        AOverdriveMissionManager* Missions = *It;
+        if (!IsValid(Missions)) continue;
+        Save->ActiveMissionId = Missions->GetCurrentMissionId();
+        Save->bHasActiveMission = Missions->HasActiveMission();
+        Save->MissionObjectiveProgress = Missions->GetCurrentObjectiveProgress();
+        break;
+    }
     return UGameplayStatics::SaveGameToSlot(Save, TEXT("OverdriveSlot"), 0);
 }
 
@@ -102,6 +112,13 @@ bool AOverdrivePlayerController::LoadProgress()
     {
         Pawn->SetActorLocationAndRotation(Save->PlayerLocation, Save->PlayerRotation,
             false, nullptr, ETeleportType::TeleportPhysics);
+    }
+    for (TActorIterator<AOverdriveMissionManager> It(GetWorld()); It; ++It)
+    {
+        AOverdriveMissionManager* Missions = *It;
+        if (!IsValid(Missions)) continue;
+        Missions->RestoreMissionState(Save->ActiveMissionId, Save->MissionObjectiveProgress, Save->bHasActiveMission);
+        break;
     }
     return true;
 }
