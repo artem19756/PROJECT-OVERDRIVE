@@ -8,11 +8,6 @@ class UStaticMeshComponent;
 class USpringArmComponent;
 class UCameraComponent;
 
-/**
- * Lightweight prototype vehicle pawn.
- * Assign a vehicle mesh and collision in a Blueprint child in Unreal Editor.
- * Physics uses forces rather than a full commercial vehicle simulation.
- */
 UCLASS()
 class OVERDRIVE_API AOverdriveVehicle : public APawn
 {
@@ -36,6 +31,15 @@ public:
     UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Vehicle")
     float GetSpeedKmh() const;
 
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Vehicle")
+    bool CanEnter() const { return !bOccupied; }
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Vehicle")
+    void SetOccupied(bool bNewOccupied) { bOccupied = bNewOccupied; }
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Vehicle")
+    FTransform GetExitTransform() const;
+
 protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Vehicle")
     TObjectPtr<UStaticMeshComponent> VehicleBody;
@@ -55,8 +59,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Vehicle|Tuning")
     float MaxSpeedKmh = 180.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Vehicle|Interaction")
+    FVector ExitOffset = FVector(-180.0f, 160.0f, 40.0f);
+
 private:
     float ThrottleInput = 0.0f;
     float SteeringInput = 0.0f;
     bool bHandbrake = false;
+    bool bOccupied = false;
 };

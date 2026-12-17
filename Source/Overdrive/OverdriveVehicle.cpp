@@ -7,7 +7,6 @@
 AOverdriveVehicle::AOverdriveVehicle()
 {
     PrimaryActorTick.bCanEverTick = true;
-
     VehicleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleBody"));
     SetRootComponent(VehicleBody);
     VehicleBody->SetSimulatePhysics(true);
@@ -28,32 +27,18 @@ AOverdriveVehicle::AOverdriveVehicle()
 void AOverdriveVehicle::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-
-    if (!VehicleBody || !VehicleBody->IsSimulatingPhysics())
-    {
-        return;
-    }
+    if (!VehicleBody || !VehicleBody->IsSimulatingPhysics()) return;
 
     const float Speed = GetSpeedKmh();
     if (FMath::Abs(ThrottleInput) > KINDA_SMALL_NUMBER && Speed < MaxSpeedKmh)
-    {
         VehicleBody->AddForce(GetActorForwardVector() * ThrottleInput * EngineForce);
-    }
 
     if (FMath::Abs(SteeringInput) > KINDA_SMALL_NUMBER && Speed > 3.0f)
     {
         const float Direction = FVector::DotProduct(VehicleBody->GetPhysicsLinearVelocity(), GetActorForwardVector()) >= 0.0f ? 1.0f : -1.0f;
         VehicleBody->AddTorqueInRadians(FVector(0.0f, 0.0f, SteeringInput * SteeringTorque * Direction));
     }
-
-    if (bHandbrake)
-    {
-        VehicleBody->SetLinearDamping(2.5f);
-    }
-    else
-    {
-        VehicleBody->SetLinearDamping(0.12f);
-    }
+    VehicleBody->SetLinearDamping(bHandbrake ? 2.5f : 0.12f);
 }
 
 void AOverdriveVehicle::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -61,22 +46,16 @@ void AOverdriveVehicle::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
 
-void AOverdriveVehicle::Drive(float Value)
-{
-    ThrottleInput = FMath::Clamp(Value, -1.0f, 1.0f);
-}
-
-void AOverdriveVehicle::Steer(float Value)
-{
-    SteeringInput = FMath::Clamp(Value, -1.0f, 1.0f);
-}
-
-void AOverdriveVehicle::Handbrake(bool bEnabled)
-{
-    bHandbrake = bEnabled;
-}
+void AOverdriveVehicle::Drive(float Value) { ThrottleInput = FMath::Clamp(Value, -1.0f, 1.0f); }
+void AOverdriveVehicle::Steer(float Value) { SteeringInput = FMath::Clamp(Value, -1.0f, 1.0f); }
+void AOverdriveVehicle::Handbrake(bool bEnabled) { bHandbrake = bEnabled; }
 
 float AOverdriveVehicle::GetSpeedKmh() const
 {
     return VehicleBody ? VehicleBody->GetPhysicsLinearVelocity().Size() * 0.036f : 0.0f;
+}
+
+FTransform AOverdriveVehicle::GetExitTransform() const
+{
+    return FTransform(GetActorRotation(), GetActorLocation() + GetActorTransform().TransformVector(ExitOffset));
 }

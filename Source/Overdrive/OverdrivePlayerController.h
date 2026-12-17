@@ -4,16 +4,17 @@
 #include "GameFramework/PlayerController.h"
 #include "OverdrivePlayerController.generated.h"
 
-/**
- * UMG-facing input bridge for mobile HUD buttons and touch pads.
- * Build the visual controls in a Widget Blueprint and bind its events to these functions.
- */
+class AOverdriveCharacter;
+class AOverdriveVehicle;
+
 UCLASS()
 class OVERDRIVE_API AOverdrivePlayerController : public APlayerController
 {
     GENERATED_BODY()
 
 public:
+    virtual void Tick(float DeltaSeconds) override;
+
     UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Mobile Input")
     void SetMoveInput(FVector2D Axis);
 
@@ -29,6 +30,18 @@ public:
     UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Mobile Input")
     void TriggerJump();
 
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Interaction")
+    void Interact();
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Characters")
+    void SwitchHero();
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Save")
+    bool SaveProgress();
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Save")
+    bool LoadProgress();
+
     UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Mobile Input")
     void StopAllInput();
 
@@ -36,8 +49,20 @@ protected:
     virtual void BeginPlay() override;
 
 private:
+    void EnterNearestVehicle();
+    void ExitVehicle();
+
+    UPROPERTY()
+    TObjectPtr<AOverdriveCharacter> OnFootCharacter;
+
+    UPROPERTY()
+    TObjectPtr<AOverdriveVehicle> CurrentVehicle;
+
+    UPROPERTY()
+    TArray<TObjectPtr<AOverdriveCharacter>> AvailableHeroes;
+
+    int32 CurrentHeroIndex = 0;
     FVector2D CurrentMoveInput = FVector2D::ZeroVector;
-    FVector2D CurrentLookInput = FVector2D::ZeroVector;
     float CurrentThrottle = 0.0f;
     float CurrentSteering = 0.0f;
     bool bCurrentHandbrake = false;
