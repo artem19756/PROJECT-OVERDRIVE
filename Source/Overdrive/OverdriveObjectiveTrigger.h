@@ -5,6 +5,8 @@
 #include "OverdriveObjectiveTrigger.generated.h"
 
 class UBoxComponent;
+class UPrimitiveComponent;
+struct FHitResult;
 class AOverdriveMissionManager;
 
 /** Advances one objective when the player pawn enters this volume. */
