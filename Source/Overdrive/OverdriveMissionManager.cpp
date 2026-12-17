@@ -1,5 +1,6 @@
 #include "OverdriveMissionManager.h"
 #include "OverdriveWalletComponent.h"
+#include "OverdrivePlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 
@@ -84,12 +85,10 @@ void AOverdriveMissionManager::CompleteCurrentMission()
     bMissionActive = false;
     if (CurrentMission.RewardCash > 0)
     {
-        APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
-        if (PlayerPawn)
-        {
-            if (UOverdriveWalletComponent* Wallet = PlayerPawn->FindComponentByClass<UOverdriveWalletComponent>())
-                Wallet->AddCash(CurrentMission.RewardCash);
-        }
+        AOverdrivePlayerController* PC = Cast<AOverdrivePlayerController>(
+            UGameplayStatics::GetPlayerController(this, 0));
+        if (PC && PC->GetWallet())
+            PC->GetWallet()->AddCash(CurrentMission.RewardCash);
     }
     OnMissionUpdated.Broadcast(CurrentMission);
 }
