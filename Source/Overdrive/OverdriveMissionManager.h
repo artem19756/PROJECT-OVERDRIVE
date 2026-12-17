@@ -75,6 +75,15 @@ public:
     UFUNCTION(BlueprintPure, Category="OVERDRIVE|Missions")
     FOverdriveMission GetCurrentMission() const { return CurrentMission; }
 
+    UFUNCTION(BlueprintPure, Category="OVERDRIVE|Missions")
+    FName GetCurrentMissionId() const { return bMissionActive ? CurrentMission.MissionId : NAME_None; }
+
+    UFUNCTION(BlueprintPure, Category="OVERDRIVE|Missions")
+    TArray<int32> GetCurrentObjectiveProgress() const;
+
+    UFUNCTION(BlueprintCallable, Category="OVERDRIVE|Missions")
+    bool RestoreMissionState(FName MissionId, const TArray<int32>& Progress, bool bWasActive);
+
 private:
     UPROPERTY()
     FOverdriveMission CurrentMission;
