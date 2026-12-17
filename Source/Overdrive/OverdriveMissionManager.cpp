@@ -22,6 +22,13 @@ namespace
         Mission.Objectives.Add(Second);
         return Mission;
     }
+
+    void AutoSavePlayerProgress(const UObject* WorldContextObject)
+    {
+        AOverdrivePlayerController* PC = Cast<AOverdrivePlayerController>(
+            UGameplayStatics::GetPlayerController(WorldContextObject, 0));
+        if (PC) PC->SaveProgress();
+    }
 }
 
 AOverdriveMissionManager::AOverdriveMissionManager()
@@ -60,6 +67,7 @@ bool AOverdriveMissionManager::StartMission(FName MissionId)
     }
     bMissionActive = true;
     OnMissionUpdated.Broadcast(CurrentMission);
+    AutoSavePlayerProgress(this);
     return true;
 }
 
@@ -72,6 +80,7 @@ bool AOverdriveMissionManager::AddObjectiveProgress(int32 ObjectiveIndex, int32 
     Objective.CurrentCount = static_cast<int32>(FMath::Min<int64>(NewCount, Required));
     Objective.bCompleted = Objective.CurrentCount >= Required;
     OnMissionUpdated.Broadcast(CurrentMission);
+    AutoSavePlayerProgress(this);
     return true;
 }
 
@@ -91,6 +100,7 @@ void AOverdriveMissionManager::CompleteCurrentMission()
             PC->GetWallet()->AddCash(CurrentMission.RewardCash);
     }
     OnMissionUpdated.Broadcast(CurrentMission);
+    AutoSavePlayerProgress(this);
 }
 
 
