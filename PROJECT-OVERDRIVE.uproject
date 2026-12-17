@@ -1,0 +1,14 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.6",
+  "Category": "Games",
+  "Description": "PROJECT: OVERDRIVE - original open-world mobile action game",
+  "Modules": [
+    {
+      "Name": "Overdrive",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "TargetPlatforms": ["Android"]
+}
