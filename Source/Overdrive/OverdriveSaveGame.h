@@ -44,5 +44,14 @@ public:
     int64 PlayerCash = 0;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    FVector PlayerLocation = FVector::ZeroVector;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    FRotator PlayerRotation = FRotator::ZeroRotator;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    bool bHasPlayerTransform = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
     FOverdriveSavedSettings Settings;
 };
