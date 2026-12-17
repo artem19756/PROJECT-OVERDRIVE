@@ -1,4 +1,6 @@
 #include "OverdriveMissionManager.h"
+#include "OverdriveWalletComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace
 {
@@ -76,6 +78,17 @@ void AOverdriveMissionManager::CompleteCurrentMission()
     if (!bMissionActive) return;
     for (const FOverdriveMissionObjective& Objective : CurrentMission.Objectives)
         if (!Objective.bCompleted) return;
+
+    // Disable completion first so repeated calls cannot pay the same reward twice.
     bMissionActive = false;
+    if (CurrentMission.RewardCash > 0)
+    {
+        APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+        if (PlayerPawn)
+        {
+            if (UOverdriveWalletComponent* Wallet = PlayerPawn->FindComponentByClass<UOverdriveWalletComponent>())
+                Wallet->AddCash(CurrentMission.RewardCash);
+        }
+    }
     OnMissionUpdated.Broadcast(CurrentMission);
 }
