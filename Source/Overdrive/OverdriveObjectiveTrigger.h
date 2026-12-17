@@ -38,4 +38,7 @@ private:
         const FHitResult& SweepResult);
 
     bool bTriggered = false;
+
+protected:
+    virtual void BeginPlay() override;
 };
