@@ -1,6 +1,7 @@
 #include "OverdriveMissionManager.h"
 #include "OverdriveWalletComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/Pawn.h"
 
 namespace
 {
