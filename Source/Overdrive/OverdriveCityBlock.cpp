@@ -213,6 +213,25 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
             AddDetail(FVector(CX, FrontY - 18, Floor * 145.0f + 65), FVector(FootX * 0.78f, 0.18f, 0.045f), Facing);
         }
         AddDetail(FVector(CX, CY, Height + 22), FVector(FootX * 0.25f, FootY * 0.25f, 0.20f));
+
+        // Rooftop service core, water tanks and parapet accents.
+        AddDetail(FVector(CX, CY, Height + 62), FVector(FootX * 0.16f, FootY * 0.16f, 0.18f));
+        for (int32 Tank = -1; Tank <= 1; ++Tank)
+        {
+            AddDetail(FVector(CX + Tank * FootX * 18.0f, CY + FootY * 18.0f, Height + 58),
+                FVector(0.34f, 0.34f, 0.52f));
+            AddDetail(FVector(CX + Tank * FootX * 18.0f, CY + FootY * 18.0f, Height + 112),
+                FVector(0.38f, 0.38f, 0.055f));
+        }
+        // Short balcony dividers create a less uniform residential rhythm.
+        for (int32 Floor = 1; Floor < FMath::Min(7, (int32)Floors); ++Floor)
+        {
+            for (int32 Bay = -1; Bay <= 1; ++Bay)
+            {
+                AddDetail(FVector(CX + Bay * FootX * 29.0f, FrontY - 30, Floor * 145.0f + 92),
+                    FVector(0.035f, 0.045f, 0.24f), Facing);
+            }
+        }
     }
 
     // A few street trees around non-industrial blocks.
