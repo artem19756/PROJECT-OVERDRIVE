@@ -73,12 +73,12 @@ void AOverdriveCityBlock::BuildPark(int32 X, int32 Y, float Spacing, FRandomStre
     const float CX = (X + 0.5f) * Spacing;
     const float CY = (Y + 0.5f) * Spacing;
     const float Inner = Spacing * 0.31f;
-    AddCube(FVector(CX, CY, -18), FVector(Inner, Inner, 0.08f), FRotator::ZeroRotator,
+    AddCube(FVector(CX, CY, -18), FVector(Inner / 50.0f, Inner / 50.0f, 0.08f), FRotator::ZeroRotator,
         FName(*FString::Printf(TEXT("ParkGreen_%d_%d"), X, Y)));
 
     // Crossing paths and a small central paved feature.
-    AddDetail(FVector(CX, CY, -7), FVector(Inner * 1.7f, 0.55f, 0.035f));
-    AddDetail(FVector(CX, CY, -6), FVector(0.55f, Inner * 1.7f, 0.035f));
+    AddDetail(FVector(CX, CY, -7), FVector(Inner * 1.7f / 50.0f, 0.55f, 0.035f));
+    AddDetail(FVector(CX, CY, -6), FVector(0.55f, Inner * 1.7f / 50.0f, 0.035f));
     AddDetail(FVector(CX, CY, 8), FVector(1.25f, 1.25f, 0.12f));
 
     for (int32 I = 0; I < 12; ++I)
@@ -87,7 +87,7 @@ void AOverdriveCityBlock::BuildPark(int32 X, int32 Y, float Spacing, FRandomStre
         const float Radius = Random.FRandRange(Inner * 0.55f, Inner * 0.88f);
         const FVector P(CX + FMath::Cos(FMath::DegreesToRadians(Angle)) * Radius,
                         CY + FMath::Sin(FMath::DegreesToRadians(Angle)) * Radius, 0);
-        AddTree(P, Random.FRandRange(75.0f, 115.0f), Random);
+        AddTree(P, Random.FRandRange(3.2f, 4.4f), Random);
     }
 
     // Benches, bins and low perimeter bollards.
@@ -106,7 +106,7 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
 {
     const float CX = (X + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
     const float CY = (Y + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
-    const float FootX = Random.FRandRange(Spacing * 0.24f, Spacing * 0.34f);
+    const float FootX = Random.FRandRange(3.4f, 5.2f);
     const float FootY = Random.FRandRange(Spacing * 0.24f, Spacing * 0.34f);
 
     float Floors = 3.0f;
@@ -126,7 +126,7 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
     AddCube(FVector(CX, CY, Height * 0.5f), FVector(FootX, FootY, Height / 100.0f), Facing,
         FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)));
 
-    const float FrontY = CY - FootY * 100.0f - 18.0f;
+    const float FrontY = CY - FootY * 50.0f - 18.0f;
     if (Type == EOverdriveDistrictType::Commercial)
     {
         // Deep shopfront band, awnings and repeated display windows.
@@ -143,7 +143,7 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
         // Vertical corner fins and a crown accent.
         for (int32 Side = -1; Side <= 1; Side += 2)
         {
-            AddDetail(FVector(CX + Side * FootX * 92.0f, FrontY, Height * 0.50f),
+            AddDetail(FVector(CX + Side * FootX * 46.0f, FrontY, Height * 0.50f),
                 FVector(0.10f, 0.12f, Height / 205.0f), Facing);
         }
         AddDetail(FVector(CX, CY, Height + 28), FVector(FootX * 0.55f, FootY * 0.55f, 0.28f), Facing);
@@ -168,8 +168,8 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
     // A few street trees around non-industrial blocks.
     if (Type != EOverdriveDistrictType::Industrial)
     {
-        AddTree(FVector(X * Spacing + 330, Y * Spacing + 390, 0), 62.0f, Random);
-        AddTree(FVector((X + 1) * Spacing - 330, (Y + 1) * Spacing - 390, 0), 58.0f, Random);
+        AddTree(FVector(X * Spacing + 330, Y * Spacing + 390, 0), 3.2f, Random);
+        AddTree(FVector((X + 1) * Spacing - 330, (Y + 1) * Spacing - 390, 0), 3.0f, Random);
     }
 }
 
@@ -276,7 +276,7 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
             {
                 const float PX = X * Spacing + Spacing * 0.77f;
                 const float PY = Y * Spacing + Spacing * 0.72f;
-                AddCube(FVector(PX, PY, -18), FVector(Spacing * 0.13f, Spacing * 0.12f, 0.05f),
+                AddCube(FVector(PX, PY, -18), FVector(Spacing * 0.0013f, Spacing * 0.0012f, 0.05f),
                     FRotator::ZeroRotator, FName(*FString::Printf(TEXT("Parking_%d_%d"), X, Y)));
                 for (int32 Bay = 0; Bay < 5; ++Bay)
                     AddDetail(FVector(PX - 180 + Bay * 90, PY, -9), FVector(0.012f, 1.15f, 0.012f));
