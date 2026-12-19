@@ -6,6 +6,7 @@
 
 class USceneComponent;
 class UStaticMesh;
+class UHierarchicalInstancedStaticMeshComponent;
 
 UCLASS()
 class OVERDRIVE_API AOverdriveCityBlock : public AActor
@@ -35,5 +36,9 @@ private:
     TObjectPtr<UStaticMesh> CubeMesh;
 
     void ClearGenerated();
+    UPROPERTY(Transient)
+    TObjectPtr<UHierarchicalInstancedStaticMeshComponent> DetailInstances;
+
     void AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName);
+    void AddDetail(const FVector& Location, const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
 };
