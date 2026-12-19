@@ -344,6 +344,20 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
                 AddDetail(P + FVector(38, 0, 315), FVector(0.48f, 0.12f, 0.08f));
             }
 
+            // Compact bus shelters along selected block edges.
+            if (Type != EOverdriveDistrictType::Park && CellRandom.FRand() < 0.38f)
+            {
+                const FVector Stop(X * Spacing + 285.0f, MidY, 0.0f);
+                AddDetail(Stop + FVector(0, 0, 118), FVector(0.055f, 1.65f, 1.18f));
+                AddDetail(Stop + FVector(0, 0, 238), FVector(0.10f, 1.78f, 0.08f));
+                AddDetail(Stop + FVector(0, 0, 92), FVector(0.07f, 1.60f, 0.07f));
+                AddDetail(Stop + FVector(0, -145, 105), FVector(0.06f, 0.06f, 1.05f));
+                AddDetail(Stop + FVector(0, 145, 105), FVector(0.06f, 0.06f, 1.05f));
+                AddDetail(Stop + FVector(58, 0, 48), FVector(0.55f, 1.10f, 0.07f));
+                AddDetail(Stop + FVector(85, -205, 155), FVector(0.08f, 0.08f, 1.55f));
+                AddDetail(Stop + FVector(85, -205, 315), FVector(0.32f, 0.08f, 0.32f));
+            }
+
             // Bins, bags, benches, bollards and utility covers.
             AddDetail(FVector(X * Spacing + 330, MidY - 260, 42), FVector(0.25f, 0.25f, 0.42f));
             AddDetail(FVector(X * Spacing + 330, MidY - 260, 86), FVector(0.27f, 0.27f, 0.035f));
@@ -382,6 +396,30 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
                     FRotator::ZeroRotator, FName(*FString::Printf(TEXT("Parking_%d_%d"), X, Y)), RoadMaterial);
                 for (int32 Bay = 0; Bay < 5; ++Bay)
                     AddDetail(FVector(PX - 180 + Bay * 90, PY, -9), FVector(0.012f, 1.15f, 0.012f));
+
+                // A few commercial lots become compact fuel stations instead of ordinary parking.
+                if (CellRandom.FRand() < 0.28f)
+                {
+                    AddDetail(FVector(PX, PY, 335), FVector(5.2f, 3.6f, 0.16f));
+                    AddDetail(FVector(PX, PY, 305), FVector(5.0f, 3.4f, 0.08f));
+                    for (int32 SupportX = -1; SupportX <= 1; SupportX += 2)
+                    {
+                        for (int32 SupportY = -1; SupportY <= 1; SupportY += 2)
+                        {
+                            AddDetail(FVector(PX + SupportX * 420.0f, PY + SupportY * 270.0f, 165),
+                                FVector(0.10f, 0.10f, 1.65f));
+                        }
+                    }
+                    for (int32 Pump = -1; Pump <= 1; ++Pump)
+                    {
+                        const FVector PumpBase(PX + Pump * 250.0f, PY - 35.0f, 0.0f);
+                        AddDetail(PumpBase + FVector(0, 0, 22), FVector(0.72f, 0.34f, 0.22f));
+                        AddDetail(PumpBase + FVector(0, 0, 92), FVector(0.34f, 0.24f, 0.55f));
+                        AddDetail(PumpBase + FVector(0, -18, 152), FVector(0.24f, 0.08f, 0.10f));
+                    }
+                    AddDetail(FVector(PX + 520.0f, PY - 260.0f, 215), FVector(0.08f, 0.08f, 2.15f));
+                    AddDetail(FVector(PX + 520.0f, PY - 260.0f, 430), FVector(0.65f, 0.12f, 0.48f));
+                }
             }
         }
     }
