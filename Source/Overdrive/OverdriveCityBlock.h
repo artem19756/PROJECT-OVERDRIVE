@@ -6,6 +6,7 @@
 
 class USceneComponent;
 class UStaticMesh;
+class UMaterialInterface;
 class UHierarchicalInstancedStaticMeshComponent;
 
 UENUM(BlueprintType)
@@ -49,11 +50,36 @@ private:
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> GroundMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> RoadMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> DowntownMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> CommercialMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> ResidentialMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> ParkMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> IndustrialMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    TObjectPtr<UMaterialInterface> DetailMaterial;
+
     UPROPERTY(Transient)
     TObjectPtr<UHierarchicalInstancedStaticMeshComponent> DetailInstances;
 
+    UMaterialInterface* GetDistrictMaterial(EOverdriveDistrictType Type) const;
     void ClearGenerated();
-    void AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName);
+    void AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName, UMaterialInterface* Material = nullptr);
     void AddDetail(const FVector& Location, const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
     void AddTree(const FVector& Location, float Size, FRandomStream& Random);
     void BuildPark(int32 X, int32 Y, float Spacing, FRandomStream& Random);
