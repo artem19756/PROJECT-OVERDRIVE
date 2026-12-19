@@ -2,6 +2,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 AOverdriveCityBlock::AOverdriveCityBlock()
@@ -12,6 +13,19 @@ AOverdriveCityBlock::AOverdriveCityBlock()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
+}
+
+UMaterialInterface* AOverdriveCityBlock::GetDistrictMaterial(EOverdriveDistrictType Type) const
+{
+    switch (Type)
+    {
+        case EOverdriveDistrictType::Downtown: return DowntownMaterial;
+        case EOverdriveDistrictType::Commercial: return CommercialMaterial;
+        case EOverdriveDistrictType::Residential: return ResidentialMaterial;
+        case EOverdriveDistrictType::Park: return ParkMaterial;
+        case EOverdriveDistrictType::Industrial: return IndustrialMaterial;
+        default: return ResidentialMaterial;
+    }
 }
 
 void AOverdriveCityBlock::ClearGenerated()
@@ -32,6 +46,7 @@ void AOverdriveCityBlock::AddDetail(const FVector& Location, const FVector& Scal
     {
         DetailInstances = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, TEXT("CitySmallDetails"));
         DetailInstances->SetStaticMesh(CubeMesh);
+        if (DetailMaterial) DetailInstances->SetMaterial(0, DetailMaterial);
         DetailInstances->SetMobility(EComponentMobility::Static);
         DetailInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         AddInstanceComponent(DetailInstances);
@@ -41,12 +56,13 @@ void AOverdriveCityBlock::AddDetail(const FVector& Location, const FVector& Scal
     DetailInstances->AddInstance(FTransform(Rotation, Location, Scale));
 }
 
-void AOverdriveCityBlock::AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName)
+void AOverdriveCityBlock::AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName, UMaterialInterface* Material)
 {
     if (!CubeMesh) return;
     UStaticMeshComponent* MeshComponent = NewObject<UStaticMeshComponent>(this, ComponentName);
     if (!MeshComponent) return;
     MeshComponent->SetStaticMesh(CubeMesh);
+    if (Material) MeshComponent->SetMaterial(0, Material);
     MeshComponent->SetRelativeLocation(Location);
     MeshComponent->SetRelativeRotation(Rotation);
     MeshComponent->SetRelativeScale3D(Scale);
@@ -74,7 +90,7 @@ void AOverdriveCityBlock::BuildPark(int32 X, int32 Y, float Spacing, FRandomStre
     const float CY = (Y + 0.5f) * Spacing;
     const float Inner = Spacing * 0.31f;
     AddCube(FVector(CX, CY, -18), FVector(Inner / 50.0f, Inner / 50.0f, 0.08f), FRotator::ZeroRotator,
-        FName(*FString::Printf(TEXT("ParkGreen_%d_%d"), X, Y)));
+        FName(*FString::Printf(TEXT("ParkGreen_%d_%d"), X, Y)), ParkMaterial);
 
     // Crossing paths and a small central paved feature.
     AddDetail(FVector(CX, CY, -7), FVector(Inner * 1.7f / 50.0f, 0.55f, 0.035f));
@@ -122,9 +138,9 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
 
     // Podium + main volume + rooftop equipment make silhouettes less repetitive.
     AddCube(FVector(CX, CY, 8), FVector(FootX * 1.10f, FootY * 1.10f, 0.18f), Facing,
-        FName(*FString::Printf(TEXT("Podium_%d_%d"), X, Y)));
+        FName(*FString::Printf(TEXT("Podium_%d_%d"), X, Y)), GetDistrictMaterial(Type));
     AddCube(FVector(CX, CY, Height * 0.5f), FVector(FootX, FootY, Height / 100.0f), Facing,
-        FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)));
+        FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)), GetDistrictMaterial(Type));
 
     const float FrontY = CY - FootY * 50.0f - 18.0f;
     if (Type == EOverdriveDistrictType::Commercial)
@@ -186,16 +202,16 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
     const float CityExtent = Count * Spacing;
 
     AddCube(FVector(0, 0, -58), FVector(CityExtent / 100.0f, CityExtent / 100.0f, 0.10f),
-        FRotator::ZeroRotator, TEXT("CityGround"));
+        FRotator::ZeroRotator, TEXT("CityGround"), GroundMaterial);
 
     // Broad roads, sidewalks and simple dashed lane markings.
     for (int32 I = -Radius; I <= Radius; ++I)
     {
         const float Offset = I * Spacing;
         AddCube(FVector(0, Offset, -35), FVector(CityExtent / 100.0f, RoadWidth / 100.0f, 0.12f),
-            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadX_%d"), I)));
+            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadX_%d"), I)), RoadMaterial);
         AddCube(FVector(Offset, 0, -34), FVector(RoadWidth / 100.0f, CityExtent / 100.0f, 0.12f),
-            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadY_%d"), I)));
+            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadY_%d"), I)), RoadMaterial);
 
         for (float D = -CityExtent * 0.5f + 300.0f; D < CityExtent * 0.5f; D += 520.0f)
         {
@@ -277,7 +293,7 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
                 const float PX = X * Spacing + Spacing * 0.77f;
                 const float PY = Y * Spacing + Spacing * 0.72f;
                 AddCube(FVector(PX, PY, -18), FVector(Spacing * 0.0013f, Spacing * 0.0012f, 0.05f),
-                    FRotator::ZeroRotator, FName(*FString::Printf(TEXT("Parking_%d_%d"), X, Y)));
+                    FRotator::ZeroRotator, FName(*FString::Printf(TEXT("Parking_%d_%d"), X, Y)), RoadMaterial);
                 for (int32 Bay = 0; Bay < 5; ++Bay)
                     AddDetail(FVector(PX - 180 + Bay * 90, PY, -9), FVector(0.012f, 1.15f, 0.012f));
             }
@@ -285,7 +301,7 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
     }
 
     // Landmark plaza at the heart of San Verona.
-    AddCube(FVector(0, 0, -18), FVector(4.6f, 4.6f, 0.16f), FRotator::ZeroRotator, TEXT("CentralPlaza"));
+    AddCube(FVector(0, 0, -18), FVector(4.6f, 4.6f, 0.16f), FRotator::ZeroRotator, TEXT("CentralPlaza"), ParkMaterial);
     AddDetail(FVector(0, 0, 12), FVector(1.35f, 1.35f, 0.22f));
     for (int32 I = 0; I < 8; ++I)
     {
