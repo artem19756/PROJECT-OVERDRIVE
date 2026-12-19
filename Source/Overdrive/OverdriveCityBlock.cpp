@@ -440,8 +440,8 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
         const FVector SeatPos(FMath::Cos(FMath::DegreesToRadians(A)) * 650.0f,
                               FMath::Sin(FMath::DegreesToRadians(A)) * 650.0f, 0.0f);
         AddDetail(SeatPos + FVector(0, 0, 42), FVector(1.10f, 0.22f, 0.07f));
-        AddDetail(SeatPos + FVector(0, 0, 20), FVector(0.08f, 0.20f, 0.20f));
-        AddDetail(SeatPos + FVector(0, 0, 20), FVector(0.08f, 0.20f, 0.20f));
+        AddDetail(SeatPos + FVector(-72, 0, 20), FVector(0.08f, 0.20f, 0.20f));
+        AddDetail(SeatPos + FVector(72, 0, 20), FVector(0.08f, 0.20f, 0.20f));
     }
     for (int32 I = 0; I < 8; ++I)
     {
