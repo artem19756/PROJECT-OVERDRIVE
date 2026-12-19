@@ -95,6 +95,7 @@ bool AOverdrivePlayerController::SaveProgress()
         Save->ActiveMissionId = Missions->GetCurrentMissionId();
         Save->bHasActiveMission = Missions->HasActiveMission();
         Save->MissionObjectiveProgress = Missions->GetCurrentObjectiveProgress();
+        Save->CompletedMissionIds = Missions->GetCompletedMissionIds();
         break;
     }
     return UGameplayStatics::SaveGameToSlot(Save, TEXT("OverdriveSlot"), 0);
@@ -117,6 +118,7 @@ bool AOverdrivePlayerController::LoadProgress()
     {
         AOverdriveMissionManager* Missions = *It;
         if (!IsValid(Missions)) continue;
+        Missions->RestoreCompletedMissionIds(Save->CompletedMissionIds);
         Missions->RestoreMissionState(Save->ActiveMissionId, Save->MissionObjectiveProgress, Save->bHasActiveMission);
         break;
     }
