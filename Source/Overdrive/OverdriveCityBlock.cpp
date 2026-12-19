@@ -237,6 +237,39 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
         }
     }
 
+    // Four zebra crossings and compact traffic signals at every road junction.
+    // Repeated props are stored in the shared HISM component to keep component count low.
+    for (int32 IX = -Radius; IX <= Radius; ++IX)
+    {
+        for (int32 IY = -Radius; IY <= Radius; ++IY)
+        {
+            const float CrossX = IX * Spacing;
+            const float CrossY = IY * Spacing;
+            for (int32 Side = -1; Side <= 1; Side += 2)
+            {
+                const float AlongX = CrossX + Side * 205.0f;
+                const float AlongY = CrossY + Side * 205.0f;
+                for (int32 Stripe = -3; Stripe <= 3; ++Stripe)
+                {
+                    const float Across = Stripe * 36.0f;
+                    // Crossings across the east/west road.
+                    AddDetail(FVector(AlongX + Across, CrossY, -19.5f), FVector(0.12f, 1.15f, 0.018f));
+                    // Crossings across the north/south road.
+                    AddDetail(FVector(CrossX, AlongY + Across, -19.5f), FVector(1.15f, 0.12f, 0.018f));
+                }
+
+                // Signal poles sit just outside the carriageway at each corner.
+                for (int32 Corner = -1; Corner <= 1; Corner += 2)
+                {
+                    const FVector PoleBase(CrossX + Side * 235.0f, CrossY + Corner * 235.0f, 0.0f);
+                    AddDetail(PoleBase + FVector(0, 0, 155), FVector(0.075f, 0.075f, 3.1f));
+                    AddDetail(PoleBase + FVector(0, 0, 315), FVector(0.18f, 0.14f, 0.38f));
+                    AddDetail(PoleBase + FVector(0, 0, 360), FVector(0.12f, 0.12f, 0.08f));
+                }
+            }
+        }
+    }
+
     FRandomStream Random(Seed);
     for (int32 X = -Radius; X <= Radius; ++X)
     {
