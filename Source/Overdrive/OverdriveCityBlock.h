@@ -50,28 +50,28 @@ private:
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> GroundMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> RoadMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> DowntownMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> CommercialMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> ResidentialMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> ParkMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> IndustrialMaterial;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OVERDRIVE|City|Materials", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UMaterialInterface> DetailMaterial;
 
     UPROPERTY(Transient)
