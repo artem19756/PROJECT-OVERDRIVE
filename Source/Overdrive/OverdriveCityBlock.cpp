@@ -170,6 +170,23 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
                 FVector(0.22f, 0.035f, 0.40f), Facing);
         }
         AddDetail(FVector(CX, FrontY - 22, 225), FVector(FootX * 0.95f, 0.28f, 0.045f), Facing);
+
+        // Individual shop signboards, door frames and narrow display-window mullions.
+        // The shared detail material can be replaced with a dedicated accent material in the editor.
+        for (int32 Shop = -2; Shop <= 2; ++Shop)
+        {
+            const float ShopX = CX + Shop * FootX * 17.0f;
+            AddDetail(FVector(ShopX, FrontY - 20, 265), FVector(0.30f, 0.055f, 0.16f), Facing);
+            AddDetail(FVector(ShopX - FootX * 7.0f, FrontY - 16, 105),
+                FVector(0.035f, 0.055f, 0.52f), Facing);
+            AddDetail(FVector(ShopX + FootX * 7.0f, FrontY - 16, 105),
+                FVector(0.035f, 0.055f, 0.52f), Facing);
+        }
+        // A projecting corner sign and canopy supports make the street frontage readable.
+        AddDetail(FVector(CX + FootX * 48.0f, FrontY - 30, 250),
+            FVector(0.06f, 0.34f, 0.34f), Facing);
+        AddDetail(FVector(CX - FootX * 48.0f, FrontY - 30, 250),
+            FVector(0.06f, 0.34f, 0.34f), Facing);
     }
     else if (Type == EOverdriveDistrictType::Downtown)
     {
