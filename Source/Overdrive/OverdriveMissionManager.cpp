@@ -90,7 +90,8 @@ void AOverdriveMissionManager::CompleteCurrentMission()
     for (const FOverdriveMissionObjective& Objective : CurrentMission.Objectives)
         if (!Objective.bCompleted) return;
 
-    // Disable completion first so repeated calls cannot pay the same reward twice.
+    // Record completion before paying the reward so repeated calls cannot pay twice.
+    CompletedMissionIds.AddUnique(CurrentMission.MissionId);
     bMissionActive = false;
     if (CurrentMission.RewardCash > 0)
     {
@@ -134,4 +135,14 @@ bool AOverdriveMissionManager::RestoreMissionState(FName MissionId, const TArray
     }
     OnMissionUpdated.Broadcast(CurrentMission);
     return true;
+}
+
+
+void AOverdriveMissionManager::RestoreCompletedMissionIds(const TArray<FName>& MissionIds)
+{
+    CompletedMissionIds.Reset();
+    for (const FName MissionId : MissionIds)
+    {
+        if (!MissionId.IsNone()) CompletedMissionIds.AddUnique(MissionId);
+    }
 }
