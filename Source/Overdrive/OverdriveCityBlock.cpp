@@ -18,12 +18,10 @@ void AOverdriveCityBlock::ClearGenerated()
 {
     TArray<UActorComponent*> Components;
     GetComponents(UStaticMeshComponent::StaticClass(), Components);
-    DetailInstances = nullptr;\n    for (UActorComponent* Component : Components)
+    DetailInstances = nullptr;
+    for (UActorComponent* Component : Components)
     {
-        if (Component && Component != SceneRoot)
-        {
-            Component->DestroyComponent();
-        }
+        if (Component && Component != SceneRoot) Component->DestroyComponent();
     }
 }
 
@@ -48,7 +46,6 @@ void AOverdriveCityBlock::AddCube(const FVector& Location, const FVector& Scale,
     if (!CubeMesh) return;
     UStaticMeshComponent* MeshComponent = NewObject<UStaticMeshComponent>(this, ComponentName);
     if (!MeshComponent) return;
-
     MeshComponent->SetStaticMesh(CubeMesh);
     MeshComponent->SetRelativeLocation(Location);
     MeshComponent->SetRelativeRotation(Rotation);
@@ -60,6 +57,122 @@ void AOverdriveCityBlock::AddCube(const FVector& Location, const FVector& Scale,
     MeshComponent->RegisterComponent();
 }
 
+void AOverdriveCityBlock::AddTree(const FVector& Location, float Size, FRandomStream& Random)
+{
+    const float Trunk = Size * 0.11f;
+    AddDetail(Location + FVector(0, 0, Size * 0.72f), FVector(Trunk, Trunk, Size * 0.72f));
+    // Layered canopy gives the greybox a readable tree silhouette.
+    AddDetail(Location + FVector(0, 0, Size * 1.55f), FVector(Size * 0.48f, Size * 0.48f, Size * 0.48f),
+        FRotator(0, Random.FRandRange(0, 45), 0));
+    AddDetail(Location + FVector(Size * 0.20f, -Size * 0.12f, Size * 1.82f),
+        FVector(Size * 0.30f, Size * 0.31f, Size * 0.30f));
+}
+
+void AOverdriveCityBlock::BuildPark(int32 X, int32 Y, float Spacing, FRandomStream& Random)
+{
+    const float CX = (X + 0.5f) * Spacing;
+    const float CY = (Y + 0.5f) * Spacing;
+    const float Inner = Spacing * 0.31f;
+    AddCube(FVector(CX, CY, -18), FVector(Inner, Inner, 0.08f), FRotator::ZeroRotator,
+        FName(*FString::Printf(TEXT("ParkGreen_%d_%d"), X, Y)));
+
+    // Crossing paths and a small central paved feature.
+    AddDetail(FVector(CX, CY, -7), FVector(Inner * 1.7f, 0.55f, 0.035f));
+    AddDetail(FVector(CX, CY, -6), FVector(0.55f, Inner * 1.7f, 0.035f));
+    AddDetail(FVector(CX, CY, 8), FVector(1.25f, 1.25f, 0.12f));
+
+    for (int32 I = 0; I < 12; ++I)
+    {
+        const float Angle = I * 30.0f;
+        const float Radius = Random.FRandRange(Inner * 0.55f, Inner * 0.88f);
+        const FVector P(CX + FMath::Cos(FMath::DegreesToRadians(Angle)) * Radius,
+                        CY + FMath::Sin(FMath::DegreesToRadians(Angle)) * Radius, 0);
+        AddTree(P, Random.FRandRange(75.0f, 115.0f), Random);
+    }
+
+    // Benches, bins and low perimeter bollards.
+    for (int32 I = -1; I <= 1; ++I)
+    {
+        const float Offset = I * Inner * 0.55f;
+        AddDetail(FVector(CX + Offset, CY + Inner * 0.25f, 42), FVector(0.85f, 0.20f, 0.07f));
+        AddDetail(FVector(CX + Offset, CY + Inner * 0.25f, 20), FVector(0.07f, 0.18f, 0.20f));
+        AddDetail(FVector(CX + Offset, CY + Inner * 0.25f + 30, 20), FVector(0.07f, 0.18f, 0.20f));
+    }
+    AddDetail(FVector(CX - Inner * 0.72f, CY - Inner * 0.65f, 42), FVector(0.24f, 0.24f, 0.42f));
+    AddDetail(FVector(CX - Inner * 0.72f, CY - Inner * 0.65f, 86), FVector(0.26f, 0.26f, 0.035f));
+}
+
+void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdriveDistrictType Type, FRandomStream& Random)
+{
+    const float CX = (X + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
+    const float CY = (Y + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
+    const float FootX = Random.FRandRange(Spacing * 0.24f, Spacing * 0.34f);
+    const float FootY = Random.FRandRange(Spacing * 0.24f, Spacing * 0.34f);
+
+    float Floors = 3.0f;
+    switch (Type)
+    {
+        case EOverdriveDistrictType::Downtown: Floors = Random.FRandRange(20.0f, 42.0f); break;
+        case EOverdriveDistrictType::Commercial: Floors = Random.FRandRange(2.0f, 7.0f); break;
+        case EOverdriveDistrictType::Industrial: Floors = Random.FRandRange(1.0f, 3.0f); break;
+        default: Floors = Random.FRandRange(3.0f, 12.0f); break;
+    }
+    const float Height = Floors * 145.0f;
+    const FRotator Facing(0, Random.FRandRange(-4.0f, 4.0f), 0);
+
+    // Podium + main volume + rooftop equipment make silhouettes less repetitive.
+    AddCube(FVector(CX, CY, 8), FVector(FootX * 1.10f, FootY * 1.10f, 0.18f), Facing,
+        FName(*FString::Printf(TEXT("Podium_%d_%d"), X, Y)));
+    AddCube(FVector(CX, CY, Height * 0.5f), FVector(FootX, FootY, Height / 100.0f), Facing,
+        FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)));
+
+    const float FrontY = CY - FootY * 100.0f - 18.0f;
+    if (Type == EOverdriveDistrictType::Commercial)
+    {
+        // Deep shopfront band, awnings and repeated display windows.
+        AddDetail(FVector(CX, FrontY, 165), FVector(FootX * 0.92f, 0.10f, 0.34f), Facing);
+        for (int32 W = -2; W <= 2; ++W)
+        {
+            AddDetail(FVector(CX + W * FootX * 38.0f, FrontY - 12, 95),
+                FVector(0.22f, 0.035f, 0.40f), Facing);
+        }
+        AddDetail(FVector(CX, FrontY - 22, 225), FVector(FootX * 0.95f, 0.28f, 0.045f), Facing);
+    }
+    else if (Type == EOverdriveDistrictType::Downtown)
+    {
+        // Vertical corner fins and a crown accent.
+        for (int32 Side = -1; Side <= 1; Side += 2)
+        {
+            AddDetail(FVector(CX + Side * FootX * 92.0f, FrontY, Height * 0.50f),
+                FVector(0.10f, 0.12f, Height / 205.0f), Facing);
+        }
+        AddDetail(FVector(CX, CY, Height + 28), FVector(FootX * 0.55f, FootY * 0.55f, 0.28f), Facing);
+    }
+    else if (Type == EOverdriveDistrictType::Industrial)
+    {
+        // Warehouse roof vents and loading-bay frames.
+        for (int32 V = -1; V <= 1; ++V)
+            AddDetail(FVector(CX + V * 115.0f, CY, Height + 24), FVector(0.42f, 0.35f, 0.22f));
+        AddDetail(FVector(CX, FrontY, 105), FVector(0.62f, 0.08f, 0.48f), Facing);
+    }
+    else
+    {
+        // Residential balconies and a modest rooftop stairwell.
+        for (int32 Floor = 1; Floor < FMath::Min(8, (int32)Floors); ++Floor)
+        {
+            AddDetail(FVector(CX, FrontY - 18, Floor * 145.0f + 65), FVector(FootX * 0.78f, 0.18f, 0.045f), Facing);
+        }
+        AddDetail(FVector(CX, CY, Height + 22), FVector(FootX * 0.25f, FootY * 0.25f, 0.20f));
+    }
+
+    // A few street trees around non-industrial blocks.
+    if (Type != EOverdriveDistrictType::Industrial)
+    {
+        AddTree(FVector(X * Spacing + 330, Y * Spacing + 390, 0), 62.0f, Random);
+        AddTree(FVector((X + 1) * Spacing - 330, (Y + 1) * Spacing - 390, 0), 58.0f, Random);
+    }
+}
+
 void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
@@ -67,18 +180,28 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
     if (!CubeMesh) return;
 
     const int32 Radius = FMath::Clamp(BlockRadius, 1, 8);
-    const float Spacing = FMath::Max(900.0f, BlockSpacing);
-    const float RoadWidth = 240.0f;
-    const float HalfRoad = RoadWidth * 0.5f;
+    const float Spacing = FMath::Clamp(BlockSpacing, 1200.0f, 5000.0f);
+    const float RoadWidth = 280.0f;
     const int32 Count = Radius * 2 + 1;
+    const float CityExtent = Count * Spacing;
 
-    // A flat ground slab and a simple street grid.
-    AddCube(FVector(0, 0, -55), FVector(Count * Spacing / 100.0f, Count * Spacing / 100.0f, 0.1f), FRotator::ZeroRotator, TEXT("CityGround"));
+    AddCube(FVector(0, 0, -58), FVector(CityExtent / 100.0f, CityExtent / 100.0f, 0.10f),
+        FRotator::ZeroRotator, TEXT("CityGround"));
+
+    // Broad roads, sidewalks and simple dashed lane markings.
     for (int32 I = -Radius; I <= Radius; ++I)
     {
         const float Offset = I * Spacing;
-        AddCube(FVector(0, Offset, -35), FVector(Count * Spacing / 100.0f, RoadWidth / 100.0f, 0.12f), FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadX_%d"), I)));
-        AddCube(FVector(Offset, 0, -34), FVector(RoadWidth / 100.0f, Count * Spacing / 100.0f, 0.12f), FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadY_%d"), I)));
+        AddCube(FVector(0, Offset, -35), FVector(CityExtent / 100.0f, RoadWidth / 100.0f, 0.12f),
+            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadX_%d"), I)));
+        AddCube(FVector(Offset, 0, -34), FVector(RoadWidth / 100.0f, CityExtent / 100.0f, 0.12f),
+            FRotator::ZeroRotator, FName(*FString::Printf(TEXT("RoadY_%d"), I)));
+
+        for (float D = -CityExtent * 0.5f + 300.0f; D < CityExtent * 0.5f; D += 520.0f)
+        {
+            AddDetail(FVector(D, Offset, -27), FVector(1.35f, 0.045f, 0.012f));
+            AddDetail(FVector(Offset, D, -26), FVector(0.045f, 1.35f, 0.012f));
+        }
     }
 
     FRandomStream Random(Seed);
@@ -86,99 +209,89 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
     {
         for (int32 Y = -Radius; Y <= Radius; ++Y)
         {
-            const float CenterX = X * Spacing + (Random.FRandRange(-0.12f, 0.12f) * Spacing);
-            const float CenterY = Y * Spacing + (Random.FRandRange(-0.12f, 0.12f) * Spacing);
-            const float FootprintX = Random.FRandRange(3.2f, 6.0f);
-            const float FootprintY = Random.FRandRange(3.2f, 6.0f);
-            const float Height = Random.FRandRange(7.0f, 34.0f);
-            const float Z = Height * 50.0f - 50.0f;
-            AddCube(FVector(CenterX, CenterY, Z),
-                FVector(FootprintX, FootprintY, Height),
-                FRotator(0, Random.FRandRange(-3.0f, 3.0f), 0),
-                FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)));
+            FRandomStream CellRandom(Seed + (X + 31) * 73856093 + (Y + 47) * 19349663);
+            EOverdriveDistrictType Type = DistrictType;
+            if (Type == EOverdriveDistrictType::Auto)
+            {
+                if (X == 0 && Y == 0) Type = EOverdriveDistrictType::Downtown;
+                else if (CellRandom.FRand() < 0.14f) Type = EOverdriveDistrictType::Park;
+                else if (FMath::Abs(X) + FMath::Abs(Y) <= 2 && CellRandom.FRand() < 0.58f)
+                    Type = EOverdriveDistrictType::Commercial;
+                else if (CellRandom.FRand() < 0.12f) Type = EOverdriveDistrictType::Industrial;
+                else Type = EOverdriveDistrictType::Residential;
+            }
 
-            // Street furniture around each block.
             const float MidX = (X + 0.5f) * Spacing;
             const float MidY = (Y + 0.5f) * Spacing;
 
-            // Raised sidewalk strips run along all four sides of the block.
-            AddDetail(FVector(MidX, Y * Spacing + 190, -27), FVector(Spacing / 200.0f, 0.75f, 0.07f));
-            AddDetail(FVector(MidX, (Y + 1) * Spacing - 190, -27), FVector(Spacing / 200.0f, 0.75f, 0.07f));
-            AddDetail(FVector(X * Spacing + 190, MidY, -27), FVector(0.75f, Spacing / 200.0f, 0.07f));
-            AddDetail(FVector((X + 1) * Spacing - 190, MidY, -27), FVector(0.75f, Spacing / 200.0f, 0.07f));
-            const FVector LampPoints[] = {
+            // Continuous sidewalks around every block.
+            AddDetail(FVector(MidX, Y * Spacing + 190, -27), FVector(Spacing / 200.0f, 0.78f, 0.07f));
+            AddDetail(FVector(MidX, (Y + 1) * Spacing - 190, -27), FVector(Spacing / 200.0f, 0.78f, 0.07f));
+            AddDetail(FVector(X * Spacing + 190, MidY, -27), FVector(0.78f, Spacing / 200.0f, 0.07f));
+            AddDetail(FVector((X + 1) * Spacing - 190, MidY, -27), FVector(0.78f, Spacing / 200.0f, 0.07f));
+
+            const FVector Lamps[] = {
                 FVector(X * Spacing + 300, Y * Spacing + 300, 0),
                 FVector((X + 1) * Spacing - 300, Y * Spacing + 300, 0),
                 FVector(X * Spacing + 300, (Y + 1) * Spacing - 300, 0),
                 FVector((X + 1) * Spacing - 300, (Y + 1) * Spacing - 300, 0)
             };
-            for (const FVector& P : LampPoints)
+            for (const FVector& P : Lamps)
             {
                 AddDetail(P + FVector(0, 0, 155), FVector(0.10f, 0.10f, 3.1f));
                 AddDetail(P + FVector(38, 0, 315), FVector(0.48f, 0.12f, 0.08f));
             }
 
-            // Public rubbish bins with lids.
+            // Bins, bags, benches, bollards and utility covers.
             AddDetail(FVector(X * Spacing + 330, MidY - 260, 42), FVector(0.25f, 0.25f, 0.42f));
             AddDetail(FVector(X * Spacing + 330, MidY - 260, 86), FVector(0.27f, 0.27f, 0.035f));
-            AddDetail(FVector(MidX + 260, Y * Spacing + 330, 42), FVector(0.25f, 0.25f, 0.42f));
-            AddDetail(FVector(MidX + 260, Y * Spacing + 330, 86), FVector(0.27f, 0.27f, 0.035f));
-            // Tied rubbish bags beside the public bins.
-            AddDetail(FVector(X * Spacing + 520, MidY - 250, 22), FVector(0.22f, 0.20f, 0.22f),
-                FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
-            AddDetail(FVector(X * Spacing + 590, MidY - 180, 18), FVector(0.17f, 0.16f, 0.18f),
-                FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
-
-            // Small street bollards near pedestrian corners.
-            AddDetail(FVector(X * Spacing + 190, Y * Spacing + 190, 38), FVector(0.07f, 0.07f, 0.38f));
-            AddDetail(FVector((X + 1) * Spacing - 190, (Y + 1) * Spacing - 190, 38), FVector(0.07f, 0.07f, 0.38f));
-
-            // Bench: seat and two supports.
-            const FVector Bench = FVector(MidX - 260, MidY + 330, 0);
+            AddDetail(FVector(X * Spacing + 520, MidY - 250, 22), FVector(0.22f, 0.20f, 0.22f));
+            AddDetail(FVector(X * Spacing + 590, MidY - 180, 18), FVector(0.17f, 0.16f, 0.18f));
+            const FVector Bench(MidX - 260, MidY + 330, 0);
             AddDetail(Bench + FVector(0, 0, 42), FVector(0.85f, 0.22f, 0.07f));
             AddDetail(Bench + FVector(-65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
             AddDetail(Bench + FVector(65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
-
-            // Roadside utility details: manhole cover and storm drain grate.
             AddDetail(FVector(MidX, Y * Spacing + 65, -26), FVector(0.34f, 0.34f, 0.025f));
             AddDetail(FVector(X * Spacing + 65, MidY, -26), FVector(0.08f, 0.42f, 0.025f));
 
-            // Small litter instances: paper, wrappers, cans, packaging and inert cigarette butts.
-            for (int32 LitterIndex = 0; LitterIndex < 24; ++LitterIndex)
+            // Litter stays close to the pedestrian edge and is deterministic per seed.
+            for (int32 L = 0; L < 18; ++L)
             {
-                const float Along = Random.FRandRange(360.0f, Spacing - 360.0f);
-                const int32 SideChoice = Random.RandRange(0, 3);
-                const float LX = (SideChoice < 2)
-                    ? X * Spacing + Along
-                    : ((SideChoice == 2) ? X * Spacing + 255.0f : (X + 1) * Spacing - 255.0f);
-                const float LY = (SideChoice >= 2)
-                    ? Y * Spacing + Along
-                    : ((SideChoice == 0) ? Y * Spacing + 255.0f : (Y + 1) * Spacing - 255.0f);
-                const float Kind = Random.FRandRange(0.0f, 1.0f);
-                if (Kind < 0.42f)
-                {
-                    AddDetail(FVector(LX, LY, -18), FVector(Random.FRandRange(0.08f, 0.18f), Random.FRandRange(0.05f, 0.12f), 0.012f),
-                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
-                }
-                else if (Kind < 0.68f)
-                {
-                    AddDetail(FVector(LX, LY, -12), FVector(0.045f, 0.045f, 0.10f),
-                        FRotator(Random.FRandRange(-12.0f, 12.0f), Random.FRandRange(0.0f, 180.0f), 0));
-                }
-                else if (Kind < 0.84f)
-                {
-                    AddDetail(FVector(LX, LY, -18), FVector(0.045f, 0.012f, 0.008f),
-                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
-                }
-                else
-                {
-                    AddDetail(FVector(LX, LY, -17), FVector(0.13f, 0.09f, 0.025f),
-                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
-                }
+                const float Along = CellRandom.FRandRange(360.0f, Spacing - 360.0f);
+                const int32 Side = CellRandom.RandRange(0, 3);
+                const float LX = Side < 2 ? X * Spacing + Along :
+                    (Side == 2 ? X * Spacing + 255.0f : (X + 1) * Spacing - 255.0f);
+                const float LY = Side >= 2 ? Y * Spacing + Along :
+                    (Side == 0 ? Y * Spacing + 255.0f : (Y + 1) * Spacing - 255.0f);
+                AddDetail(FVector(LX, LY, -17), FVector(CellRandom.FRandRange(0.06f, 0.16f),
+                    CellRandom.FRandRange(0.035f, 0.10f), 0.012f),
+                    FRotator(0, CellRandom.FRandRange(0, 180), 0));
+            }
+
+            if (Type == EOverdriveDistrictType::Park) BuildPark(X, Y, Spacing, CellRandom);
+            else BuildBuilding(X, Y, Spacing, Type, CellRandom);
+
+            // Commercial blocks receive a compact surface car park and marked bays.
+            if (Type == EOverdriveDistrictType::Commercial)
+            {
+                const float PX = X * Spacing + Spacing * 0.77f;
+                const float PY = Y * Spacing + Spacing * 0.72f;
+                AddCube(FVector(PX, PY, -18), FVector(Spacing * 0.13f, Spacing * 0.12f, 0.05f),
+                    FRotator::ZeroRotator, FName(*FString::Printf(TEXT("Parking_%d_%d"), X, Y)));
+                for (int32 Bay = 0; Bay < 5; ++Bay)
+                    AddDetail(FVector(PX - 180 + Bay * 90, PY, -9), FVector(0.012f, 1.15f, 0.012f));
             }
         }
     }
 
-    // Central open plaza.
-    AddCube(FVector(0, 0, -20), FVector(4.0f, 4.0f, 0.18f), FRotator::ZeroRotator, TEXT("CentralPlaza"));
+    // Landmark plaza at the heart of San Verona.
+    AddCube(FVector(0, 0, -18), FVector(4.6f, 4.6f, 0.16f), FRotator::ZeroRotator, TEXT("CentralPlaza"));
+    AddDetail(FVector(0, 0, 12), FVector(1.35f, 1.35f, 0.22f));
+    for (int32 I = 0; I < 8; ++I)
+    {
+        const float A = I * 45.0f;
+        AddDetail(FVector(FMath::Cos(FMath::DegreesToRadians(A)) * 560.0f,
+                          FMath::Sin(FMath::DegreesToRadians(A)) * 560.0f, 40),
+                  FVector(0.08f, 0.08f, 0.40f));
+    }
 }
