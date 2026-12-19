@@ -301,6 +301,9 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
                     AddDetail(PoleBase + FVector(0, 0, 155), FVector(0.075f, 0.075f, 3.1f));
                     AddDetail(PoleBase + FVector(0, 0, 315), FVector(0.18f, 0.14f, 0.38f));
                     AddDetail(PoleBase + FVector(0, 0, 360), FVector(0.12f, 0.12f, 0.08f));
+                    // Two slim street-name blades mounted below the signal head.
+                    AddDetail(PoleBase + FVector(0, -42, 255), FVector(0.06f, 0.48f, 0.12f));
+                    AddDetail(PoleBase + FVector(42, 0, 235), FVector(0.48f, 0.06f, 0.12f));
                 }
             }
         }
@@ -426,7 +429,20 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
 
     // Landmark plaza at the heart of San Verona.
     AddCube(FVector(0, 0, -18), FVector(4.6f, 4.6f, 0.16f), FRotator::ZeroRotator, TEXT("CentralPlaza"), ParkMaterial);
+    // Tiered fountain and seating turn the central landmark into a small civic square.
     AddDetail(FVector(0, 0, 12), FVector(1.35f, 1.35f, 0.22f));
+    AddDetail(FVector(0, 0, 38), FVector(2.15f, 2.15f, 0.10f));
+    AddDetail(FVector(0, 0, 66), FVector(1.25f, 1.25f, 0.18f));
+    AddDetail(FVector(0, 0, 100), FVector(0.48f, 0.48f, 0.28f));
+    for (int32 Seat = 0; Seat < 4; ++Seat)
+    {
+        const float A = Seat * 90.0f;
+        const FVector SeatPos(FMath::Cos(FMath::DegreesToRadians(A)) * 650.0f,
+                              FMath::Sin(FMath::DegreesToRadians(A)) * 650.0f, 0.0f);
+        AddDetail(SeatPos + FVector(0, 0, 42), FVector(1.10f, 0.22f, 0.07f));
+        AddDetail(SeatPos + FVector(0, 0, 20), FVector(0.08f, 0.20f, 0.20f));
+        AddDetail(SeatPos + FVector(0, 0, 20), FVector(0.08f, 0.20f, 0.20f));
+    }
     for (int32 I = 0; I < 8; ++I)
     {
         const float A = I * 45.0f;
