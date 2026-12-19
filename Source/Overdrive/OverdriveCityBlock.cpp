@@ -123,12 +123,25 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
             AddDetail(FVector(X * Spacing + 330, MidY - 260, 86), FVector(0.27f, 0.27f, 0.035f));
             AddDetail(FVector(MidX + 260, Y * Spacing + 330, 42), FVector(0.25f, 0.25f, 0.42f));
             AddDetail(FVector(MidX + 260, Y * Spacing + 330, 86), FVector(0.27f, 0.27f, 0.035f));
+            // Tied rubbish bags beside the public bins.
+            AddDetail(FVector(X * Spacing + 520, MidY - 250, 22), FVector(0.22f, 0.20f, 0.22f),
+                FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
+            AddDetail(FVector(X * Spacing + 590, MidY - 180, 18), FVector(0.17f, 0.16f, 0.18f),
+                FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
+
+            // Small street bollards near pedestrian corners.
+            AddDetail(FVector(X * Spacing + 190, Y * Spacing + 190, 38), FVector(0.07f, 0.07f, 0.38f));
+            AddDetail(FVector((X + 1) * Spacing - 190, (Y + 1) * Spacing - 190, 38), FVector(0.07f, 0.07f, 0.38f));
 
             // Bench: seat and two supports.
             const FVector Bench = FVector(MidX - 260, MidY + 330, 0);
             AddDetail(Bench + FVector(0, 0, 42), FVector(0.85f, 0.22f, 0.07f));
             AddDetail(Bench + FVector(-65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
             AddDetail(Bench + FVector(65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
+
+            // Roadside utility details: manhole cover and storm drain grate.
+            AddDetail(FVector(MidX, Y * Spacing + 65, -26), FVector(0.34f, 0.34f, 0.025f));
+            AddDetail(FVector(X * Spacing + 65, MidY, -26), FVector(0.08f, 0.42f, 0.025f));
 
             // Small litter instances: paper, wrappers, cans, packaging and inert cigarette butts.
             for (int32 LitterIndex = 0; LitterIndex < 24; ++LitterIndex)
