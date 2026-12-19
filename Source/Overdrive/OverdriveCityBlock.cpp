@@ -1,7 +1,7 @@
 #include "OverdriveCityBlock.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "HierarchicalInstancedStaticMesh.h"
+#include "Components/HierarchicalInstancedStaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
 AOverdriveCityBlock::AOverdriveCityBlock()
@@ -100,6 +100,12 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
             // Street furniture around each block.
             const float MidX = (X + 0.5f) * Spacing;
             const float MidY = (Y + 0.5f) * Spacing;
+
+            // Raised sidewalk strips run along all four sides of the block.
+            AddDetail(FVector(MidX, Y * Spacing + 190, -27), FVector(Spacing / 200.0f, 0.75f, 0.07f));
+            AddDetail(FVector(MidX, (Y + 1) * Spacing - 190, -27), FVector(Spacing / 200.0f, 0.75f, 0.07f));
+            AddDetail(FVector(X * Spacing + 190, MidY, -27), FVector(0.75f, Spacing / 200.0f, 0.07f));
+            AddDetail(FVector((X + 1) * Spacing - 190, MidY, -27), FVector(0.75f, Spacing / 200.0f, 0.07f));
             const FVector LampPoints[] = {
                 FVector(X * Spacing + 300, Y * Spacing + 300, 0),
                 FVector((X + 1) * Spacing - 300, Y * Spacing + 300, 0),
@@ -127,8 +133,14 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
             // Small litter instances: paper, wrappers, cans, packaging and inert cigarette butts.
             for (int32 LitterIndex = 0; LitterIndex < 24; ++LitterIndex)
             {
-                const float LX = X * Spacing + Random.FRandRange(120.0f, Spacing - 120.0f);
-                const float LY = Y * Spacing + Random.FRandRange(120.0f, Spacing - 120.0f);
+                const float Along = Random.FRandRange(360.0f, Spacing - 360.0f);
+                const int32 SideChoice = Random.RandRange(0, 3);
+                const float LX = (SideChoice < 2)
+                    ? X * Spacing + Along
+                    : ((SideChoice == 2) ? X * Spacing + 255.0f : (X + 1) * Spacing - 255.0f);
+                const float LY = (SideChoice >= 2)
+                    ? Y * Spacing + Along
+                    : ((SideChoice == 0) ? Y * Spacing + 255.0f : (Y + 1) * Spacing - 255.0f);
                 const float Kind = Random.FRandRange(0.0f, 1.0f);
                 if (Kind < 0.42f)
                 {
