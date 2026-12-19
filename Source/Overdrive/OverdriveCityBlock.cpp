@@ -122,8 +122,10 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
 {
     const float CX = (X + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
     const float CY = (Y + 0.5f) * Spacing + Random.FRandRange(-Spacing * 0.055f, Spacing * 0.055f);
-    const float FootX = Random.FRandRange(3.4f, 5.2f);
-    const float FootY = Random.FRandRange(Spacing * 0.24f, Spacing * 0.34f);
+    // Cube scale is a multiplier (100 units per scale step), not a size in centimetres.
+    // Keep building footprints in a realistic range so they fit inside a city block.
+    const float FootX = Random.FRandRange(9.0f, 16.0f);
+    const float FootY = Random.FRandRange(8.0f, 14.0f);
 
     float Floors = 3.0f;
     switch (Type)
@@ -143,13 +145,28 @@ void AOverdriveCityBlock::BuildBuilding(int32 X, int32 Y, float Spacing, EOverdr
         FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)), GetDistrictMaterial(Type));
 
     const float FrontY = CY - FootY * 50.0f - 18.0f;
+
+    // Repeated recessed-looking window panels break up the large facade surfaces.
+    // Limit rows on very tall towers to keep editor construction and mobile rendering reasonable.
+    const int32 WindowRows = FMath::Clamp(FMath::FloorToInt(Floors), 2, 30);
+    for (int32 Row = 0; Row < WindowRows; ++Row)
+    {
+        for (int32 Column = -2; Column <= 2; ++Column)
+        {
+            const float WindowX = CX + Column * FootX * 34.0f;
+            const float WindowZ = 92.0f + Row * 145.0f;
+            AddDetail(FVector(WindowX, FrontY - 5.0f, WindowZ),
+                FVector(0.52f, 0.045f, 0.40f), Facing);
+        }
+    }
+
     if (Type == EOverdriveDistrictType::Commercial)
     {
         // Deep shopfront band, awnings and repeated display windows.
         AddDetail(FVector(CX, FrontY, 165), FVector(FootX * 0.92f, 0.10f, 0.34f), Facing);
         for (int32 W = -2; W <= 2; ++W)
         {
-            AddDetail(FVector(CX + W * FootX * 38.0f, FrontY - 12, 95),
+            AddDetail(FVector(CX + W * FootX * 0.34f * 100.0f, FrontY - 12, 95),
                 FVector(0.22f, 0.035f, 0.40f), Facing);
         }
         AddDetail(FVector(CX, FrontY - 22, 225), FVector(FootX * 0.95f, 0.28f, 0.045f), Facing);
