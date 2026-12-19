@@ -1,6 +1,7 @@
 #include "OverdriveCityBlock.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "HierarchicalInstancedStaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
 AOverdriveCityBlock::AOverdriveCityBlock()
@@ -17,13 +18,29 @@ void AOverdriveCityBlock::ClearGenerated()
 {
     TArray<UActorComponent*> Components;
     GetComponents(UStaticMeshComponent::StaticClass(), Components);
-    for (UActorComponent* Component : Components)
+    DetailInstances = nullptr;\n    for (UActorComponent* Component : Components)
     {
         if (Component && Component != SceneRoot)
         {
             Component->DestroyComponent();
         }
     }
+}
+
+void AOverdriveCityBlock::AddDetail(const FVector& Location, const FVector& Scale, const FRotator& Rotation)
+{
+    if (!CubeMesh) return;
+    if (!DetailInstances)
+    {
+        DetailInstances = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, TEXT("CitySmallDetails"));
+        DetailInstances->SetStaticMesh(CubeMesh);
+        DetailInstances->SetMobility(EComponentMobility::Static);
+        DetailInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        AddInstanceComponent(DetailInstances);
+        DetailInstances->SetupAttachment(SceneRoot);
+        DetailInstances->RegisterComponent();
+    }
+    DetailInstances->AddInstance(FTransform(Rotation, Location, Scale));
 }
 
 void AOverdriveCityBlock::AddCube(const FVector& Location, const FVector& Scale, const FRotator& Rotation, FName ComponentName)
@@ -79,6 +96,61 @@ void AOverdriveCityBlock::OnConstruction(const FTransform& Transform)
                 FVector(FootprintX, FootprintY, Height),
                 FRotator(0, Random.FRandRange(-3.0f, 3.0f), 0),
                 FName(*FString::Printf(TEXT("Building_%d_%d"), X, Y)));
+
+            // Street furniture around each block.
+            const float MidX = (X + 0.5f) * Spacing;
+            const float MidY = (Y + 0.5f) * Spacing;
+            const FVector LampPoints[] = {
+                FVector(X * Spacing + 300, Y * Spacing + 300, 0),
+                FVector((X + 1) * Spacing - 300, Y * Spacing + 300, 0),
+                FVector(X * Spacing + 300, (Y + 1) * Spacing - 300, 0),
+                FVector((X + 1) * Spacing - 300, (Y + 1) * Spacing - 300, 0)
+            };
+            for (const FVector& P : LampPoints)
+            {
+                AddDetail(P + FVector(0, 0, 155), FVector(0.10f, 0.10f, 3.1f));
+                AddDetail(P + FVector(38, 0, 315), FVector(0.48f, 0.12f, 0.08f));
+            }
+
+            // Public rubbish bins with lids.
+            AddDetail(FVector(X * Spacing + 330, MidY - 260, 42), FVector(0.25f, 0.25f, 0.42f));
+            AddDetail(FVector(X * Spacing + 330, MidY - 260, 86), FVector(0.27f, 0.27f, 0.035f));
+            AddDetail(FVector(MidX + 260, Y * Spacing + 330, 42), FVector(0.25f, 0.25f, 0.42f));
+            AddDetail(FVector(MidX + 260, Y * Spacing + 330, 86), FVector(0.27f, 0.27f, 0.035f));
+
+            // Bench: seat and two supports.
+            const FVector Bench = FVector(MidX - 260, MidY + 330, 0);
+            AddDetail(Bench + FVector(0, 0, 42), FVector(0.85f, 0.22f, 0.07f));
+            AddDetail(Bench + FVector(-65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
+            AddDetail(Bench + FVector(65, 0, 20), FVector(0.07f, 0.20f, 0.20f));
+
+            // Small litter instances: paper, wrappers, cans, packaging and inert cigarette butts.
+            for (int32 LitterIndex = 0; LitterIndex < 24; ++LitterIndex)
+            {
+                const float LX = X * Spacing + Random.FRandRange(120.0f, Spacing - 120.0f);
+                const float LY = Y * Spacing + Random.FRandRange(120.0f, Spacing - 120.0f);
+                const float Kind = Random.FRandRange(0.0f, 1.0f);
+                if (Kind < 0.42f)
+                {
+                    AddDetail(FVector(LX, LY, -18), FVector(Random.FRandRange(0.08f, 0.18f), Random.FRandRange(0.05f, 0.12f), 0.012f),
+                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
+                }
+                else if (Kind < 0.68f)
+                {
+                    AddDetail(FVector(LX, LY, -12), FVector(0.045f, 0.045f, 0.10f),
+                        FRotator(Random.FRandRange(-12.0f, 12.0f), Random.FRandRange(0.0f, 180.0f), 0));
+                }
+                else if (Kind < 0.84f)
+                {
+                    AddDetail(FVector(LX, LY, -18), FVector(0.045f, 0.012f, 0.008f),
+                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
+                }
+                else
+                {
+                    AddDetail(FVector(LX, LY, -17), FVector(0.13f, 0.09f, 0.025f),
+                        FRotator(0, Random.FRandRange(0.0f, 180.0f), 0));
+                }
+            }
         }
     }
 
